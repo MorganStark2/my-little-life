@@ -3,11 +3,17 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 
     <title>My Little Life 🌷</title>
 
     <link rel="stylesheet" href="style.css">
+    <button type="button"
+        class="mobile-settings"
+        onclick="showPage('settings')">
+    ⚙ Settings
+</button>
 </head>
 
 <body>
@@ -28,7 +34,7 @@
         </select>
     </div>
 </header>
-    <nav>
+    <nav class="desktop-nav" aria-label="Main navigation">
         <button onclick="showPage('home')">🏡 Home</button>
         <button onclick="showPage('boards')">📌 My Boards</button>
         <button onclick="showPage('notes')">📝 My Notes</button>
@@ -40,9 +46,110 @@
     <main>
 
         <section id="home" class="page">
-            <h2>Welcome to your little world ♡</h2>
-            <p>Collect memories, celebrate little moments, and grow every day.</p>
-        </section>
+
+    <!-- Welcome section -->
+    <div class="dashboard-welcome">
+
+        <p class="dashboard-eyebrow">
+            YOUR PERSONAL LITTLE CORNER
+        </p>
+
+        <h2>Welcome to your little life.</h2>
+
+        <p class="dashboard-subtitle">
+            A collection of moments, memories, and becoming ♡
+        </p>
+
+        <p id="dashboardDate" class="dashboard-date"></p>
+
+    </div>
+
+    <!-- Dashboard cards -->
+    <div class="dashboard-grid">
+
+        <!-- Memories -->
+        <div class="dashboard-card dashboard-memories">
+
+            <div class="dashboard-card-heading">
+                <span>01 / YOUR MEMORIES</span>
+                <h3>Little moments</h3>
+            </div>
+
+            <div id="dashboardPhotos" class="dashboard-photos"></div>
+
+            <button onclick="showPage('boards')">
+                Explore my memories →
+            </button>
+
+        </div>
+
+        <!-- Habits -->
+        <div class="dashboard-card">
+
+            <div class="dashboard-card-heading">
+                <span>02 / DAILY RITUALS</span>
+                <h3>Today's progress</h3>
+            </div>
+
+            <p id="dashboardHabits">
+                Your daily habits will appear here.
+            </p>
+
+            <div class="dashboard-mini-progress">
+                <div id="dashboardHabitFill"></div>
+            </div>
+
+            <button onclick="showPage('habits')">
+                View my habits →
+            </button>
+
+        </div>
+
+        <!-- Goals -->
+        <div class="dashboard-card">
+
+            <div class="dashboard-card-heading">
+                <span>03 / LITTLE DREAMS</span>
+                <h3>Growing & becoming</h3>
+            </div>
+
+            <p id="dashboardGoals">
+                Your goals will appear here.
+            </p>
+
+            <div class="dashboard-mini-progress">
+                <div id="dashboardGoalFill"></div>
+            </div>
+
+            <button onclick="showPage('goals')">
+                View my goals →
+            </button>
+
+        </div>
+
+        <!-- Journal -->
+        <div class="dashboard-card dashboard-journal">
+
+            <div class="dashboard-card-heading">
+                <span>04 / DEAR DIARY</span>
+                <h3>A moment to reflect</h3>
+            </div>
+
+            <p class="journal-message">
+                Romanticize the ordinary.
+                Collect the little things.
+                Make a beautiful life out of everyday moments.
+            </p>
+
+            <button onclick="showPage('notes')">
+                Open my journal →
+            </button>
+
+        </div>
+
+    </div>
+
+</section>
 
 <section id="boards" class="page hidden">
 
@@ -245,6 +352,45 @@
 </div>
 </section>
     </main>
+    <!-- Elegant mobile navigation -->
+<nav class="mobile-nav" aria-label="Mobile navigation">
+
+    <button type="button"
+            data-page="home"
+            onclick="showPage('home')">
+        <span class="mobile-icon" aria-hidden="true">⌂</span>
+        <span>Home</span>
+    </button>
+
+    <button type="button"
+            data-page="boards"
+            onclick="showPage('boards')">
+        <span class="mobile-icon" aria-hidden="true">▦</span>
+        <span>Boards</span>
+    </button>
+
+    <button type="button"
+            data-page="notes"
+            onclick="showPage('notes')">
+        <span class="mobile-icon" aria-hidden="true">♡</span>
+        <span>Notes</span>
+    </button>
+
+    <button type="button"
+            data-page="habits"
+            onclick="showPage('habits')">
+        <span class="mobile-icon" aria-hidden="true">✓</span>
+        <span>Habits</span>
+    </button>
+
+    <button type="button"
+            data-page="goals"
+            onclick="showPage('goals')">
+        <span class="mobile-icon" aria-hidden="true">☆</span>
+        <span>Goals</span>
+    </button>
+
+</nav>
 
     <script src="script.js"></script>
 

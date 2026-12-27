@@ -1094,3 +1094,340 @@ button:focus-visible {
         font-size: 24px;
     }
 }
+
+/* =========================
+   EDITORIAL HOME DASHBOARD
+========================= */
+
+/* Welcome section */
+
+.dashboard-welcome {
+    text-align: center;
+    padding: 35px 10px 45px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 35px;
+}
+
+.dashboard-eyebrow {
+    font-size: 10px;
+    letter-spacing: 3px;
+    color: var(--primary);
+    font-weight: 600;
+}
+
+.dashboard-welcome h2 {
+    font-family: Georgia, serif;
+    font-size: clamp(32px, 6vw, 48px);
+    font-weight: 400;
+    line-height: 1.2;
+    margin: 20px 0;
+}
+
+.dashboard-subtitle {
+    font-size: 14px;
+    opacity: 0.75;
+    line-height: 1.8;
+}
+
+.dashboard-date {
+    margin-top: 25px;
+    font-family: Georgia, serif;
+    font-style: italic;
+    color: var(--primary);
+    font-size: 15px;
+}
+
+/* Dashboard layout */
+
+.dashboard-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px;
+}
+
+/* Dashboard cards */
+
+.dashboard-card {
+    min-width: 0;
+    background: var(--board);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 25px;
+    transition: transform 0.25s ease,
+                box-shadow 0.25s ease;
+}
+
+.dashboard-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 30px rgba(70, 50, 60, 0.06);
+}
+
+.dashboard-card-heading span {
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: var(--primary);
+    font-weight: 600;
+}
+
+.dashboard-card-heading h3 {
+    font-family: Georgia, serif;
+    font-size: 27px;
+    font-weight: 400;
+    color: var(--primary);
+    margin: 12px 0 20px;
+}
+
+.dashboard-card p {
+    font-size: 14px;
+    line-height: 1.8;
+    color: var(--text);
+}
+
+.dashboard-card button {
+    margin-top: 18px;
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--primary);
+    padding: 10px 14px;
+    font-size: 12px;
+}
+
+.dashboard-card button:hover {
+    background: var(--secondary);
+}
+
+/* Memory preview */
+
+.dashboard-memories {
+    grid-column: span 2;
+}
+
+.dashboard-photos {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.dashboard-photos img {
+    width: 100%;
+    height: 180px;
+    object-fit: cover;
+    border-radius: 10px;
+    display: block;
+}
+
+/* Progress bars */
+
+.dashboard-mini-progress {
+    height: 8px;
+    background: var(--border);
+    border-radius: 20px;
+    overflow: hidden;
+    margin-top: 20px;
+}
+
+#dashboardHabitFill,
+#dashboardGoalFill {
+    height: 100%;
+    width: 0%;
+    background: var(--primary);
+    border-radius: 20px;
+    transition: width 0.4s ease;
+}
+
+/* Journal card */
+
+.dashboard-journal {
+    background: linear-gradient(
+        135deg,
+        var(--board),
+        var(--header)
+    );
+}
+
+.journal-message {
+    font-family: Georgia, serif;
+    font-style: italic;
+    font-size: 17px !important;
+    line-height: 1.9 !important;
+}
+
+/* Mobile layout */
+
+@media (max-width: 600px) {
+
+    .dashboard-welcome {
+        padding: 20px 5px 35px;
+    }
+
+    .dashboard-grid {
+        grid-template-columns: 1fr;
+        gap: 15px;
+    }
+
+    .dashboard-memories {
+        grid-column: span 1;
+    }
+
+    .dashboard-card {
+        padding: 20px;
+    }
+
+    .dashboard-photos {
+        gap: 6px;
+    }
+
+    .dashboard-photos img {
+        height: 115px;
+    }
+
+    .dashboard-card-heading h3 {
+        font-size: 24px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .dashboard-card,
+    #dashboardHabitFill,
+    #dashboardGoalFill {
+        transition: none;
+    }
+}
+
+/* =========================
+   ELEGANT MOBILE NAVIGATION
+========================= */
+
+/* Hidden on desktop */
+
+.mobile-nav,
+.mobile-settings {
+    display: none;
+}
+
+/* Mobile layout */
+
+@media (max-width: 600px) {
+
+    /* Hide the original navigation */
+
+    .desktop-nav {
+        display: none;
+    }
+
+    /* Leave room for the bottom bar */
+
+    body {
+        padding-bottom: calc(
+            95px + env(safe-area-inset-bottom, 0px)
+        );
+    }
+
+    /* Bottom navigation */
+
+    .mobile-nav {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+
+        z-index: 1000;
+
+        box-sizing: border-box;
+        width: 100%;
+        max-width: none;
+        margin: 0;
+
+        padding: 9px 6px;
+        padding-bottom: calc(
+            9px + env(safe-area-inset-bottom, 0px)
+        );
+
+        gap: 2px;
+
+        background: var(--card);
+        border-top: 1px solid var(--border);
+
+        box-shadow: 0 -5px 25px rgba(70, 50, 60, 0.06);
+    }
+
+    /* Individual navigation buttons */
+
+    .mobile-nav button {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+
+        min-width: 0;
+        min-height: 52px;
+
+        padding: 5px 2px;
+        gap: 3px;
+
+        background: transparent;
+        border: none;
+        border-radius: 10px;
+
+        color: var(--text);
+        font-size: 10px;
+        letter-spacing: 0;
+
+        opacity: 0.7;
+        transform: none;
+    }
+
+    /* Navigation symbols */
+
+    .mobile-icon {
+        font-family: Georgia, serif;
+        font-size: 25px;
+        line-height: 1;
+        font-weight: 400;
+    }
+
+    /* Selected page */
+
+    .mobile-nav button.active {
+        background: var(--board);
+        color: var(--primary);
+        opacity: 1;
+    }
+
+    .mobile-nav button.active .mobile-icon {
+        transform: translateY(-1px);
+    }
+
+    /* Settings button */
+
+    .mobile-settings {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+
+        margin-top: 18px;
+        padding: 9px 16px;
+
+        background: transparent;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+
+        color: var(--primary);
+        font-size: 12px;
+    }
+
+    /* Comfortable spacing */
+
+    main {
+        padding-top: 10px;
+    }
+
+    header {
+        padding-top: calc(
+            35px + env(safe-area-inset-top, 0px)
+        );
+    }
+}

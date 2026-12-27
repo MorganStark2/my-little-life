@@ -13,6 +13,10 @@ function showPage(pageId) {
 
     // Show that page
     selectedPage.classList.remove('hidden');
+    if (pageId === "home") {
+    updateDashboard();
+}
+updateMobileNavigation(pageId);
 }
 // Our collection of memory boards
 let boards = [];
@@ -1452,3 +1456,128 @@ async function testPhotoDatabase() {
         }
     }
 }
+
+// =========================
+// PERSONAL HOME DASHBOARD
+// =========================
+
+function updateDashboard() {
+
+    // Today's date
+    const dateElement = document.getElementById("dashboardDate");
+
+    if (!dateElement) return;
+
+    const today = new Date();
+
+    dateElement.textContent = today.toLocaleDateString(
+        "en-US",
+        {
+            weekday: "long",
+            month: "long",
+            day: "numeric",
+            year: "numeric"
+        }
+    );
+
+    // =====================
+    // RECENT MEMORIES
+    // =====================
+
+    const photoContainer = document.getElementById("dashboardPhotos");
+
+    photoContainer.replaceChildren();
+
+    const allPhotos = boards.flatMap(board => board.photos);
+
+    // Show the latest three uploaded photos
+    const recentPhotos = allPhotos.slice(-3).reverse();
+
+    if (recentPhotos.length === 0) {
+        const message = document.createElement("p");
+
+        message.textContent =
+            "Your favorite little moments will appear here ♡";
+
+        photoContainer.appendChild(message);
+    } else {
+        recentPhotos.forEach(function(photo) {
+            const image = document.createElement("img");
+
+            image.src = photo.src;
+            image.alt = photo.title || "Memory photo";
+
+            photoContainer.appendChild(image);
+        });
+    }
+
+    // =====================
+    // HABIT PROGRESS
+    // =====================
+
+    const todayString = getToday();
+
+    const totalHabits = habits.length;
+
+    const completedHabits = habits.filter(habit =>
+        habit.completedDates.includes(todayString)
+    ).length;
+
+    const habitPercentage = totalHabits === 0
+        ? 0
+        : (completedHabits / totalHabits) * 100;
+
+    document.getElementById("dashboardHabits").textContent =
+        `${completedHabits} of ${totalHabits} habits completed today ♡`;
+
+    document.getElementById("dashboardHabitFill").style.width =
+        habitPercentage + "%";
+
+    // =====================
+    // GOAL PROGRESS
+    // =====================
+
+    const totalGoals = goals.length;
+
+    const completedGoals = goals.filter(goal =>
+        goal.completed
+    ).length;
+
+    const goalPercentage = totalGoals === 0
+        ? 0
+        : (completedGoals / totalGoals) * 100;
+
+    document.getElementById("dashboardGoals").textContent =
+        `${completedGoals} of ${totalGoals} dreams completed ♡`;
+
+    document.getElementById("dashboardGoalFill").style.width =
+        goalPercentage + "%";
+}
+
+// Display dashboard when the app first opens
+updateDashboard();
+
+// =========================
+// MOBILE NAVIGATION
+// =========================
+
+function updateMobileNavigation(pageId) {
+    const buttons = document.querySelectorAll(
+        ".mobile-nav button"
+    );
+
+    buttons.forEach(function(button) {
+        const isActive = button.dataset.page === pageId;
+
+        button.classList.toggle("active", isActive);
+
+        if (isActive) {
+            button.setAttribute("aria-current", "page");
+        } else {
+            button.removeAttribute("aria-current");
+        }
+    });
+}
+
+// Highlight Home when the app first opens
+updateMobileNavigation("home");
