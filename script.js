@@ -82,6 +82,73 @@ function deleteBoard(boardId) {
 
 // Upload a photo to a board
 // Upload a photo with extra validation
+// Create a smaller JPEG copy of a photo
+async function compressPhoto(file) {
+    const bitmap = await createImageBitmap(file);
+
+    try {
+        let maxSize = 1200;
+
+        for (let attempt = 0; attempt < 5; attempt++) {
+            const scale = Math.min(
+                1,
+                maxSize / Math.max(bitmap.width, bitmap.height)
+            );
+
+            const canvas = document.createElement("canvas");
+
+            canvas.width = Math.max(
+                1,
+                Math.round(bitmap.width * scale)
+            );
+
+            canvas.height = Math.max(
+                1,
+                Math.round(bitmap.height * scale)
+            );
+
+            const context = canvas.getContext("2d");
+
+            if (!context) {
+                throw new Error("Image processing unavailable");
+            }
+
+            // White background for transparent images
+            context.fillStyle = "#FFFFFF";
+            context.fillRect(0, 0, canvas.width, canvas.height);
+
+            context.drawImage(
+                bitmap,
+                0,
+                0,
+                canvas.width,
+                canvas.height
+            );
+
+            const quality = Math.max(0.45, 0.82 - attempt * 0.08);
+
+            const result = canvas.toDataURL("image/jpeg", quality);
+
+            // Keep the saved image small enough for localStorage
+            if (
+                result.startsWith("data:image/jpeg;base64,") &&
+                result.length <= 350000
+            ) {
+                return result;
+            }
+
+            maxSize = Math.round(maxSize * 0.75);
+        }
+
+        throw new Error("Photo could not be compressed enough");
+
+    } finally {
+        bitmap.close();
+    }
+}
+
+
+// Upload a photo to a memory board
 async function uploadPhoto(boardId, input) {
     const file = input.files[0];
 
@@ -90,120 +157,75 @@ async function uploadPhoto(boardId, input) {
     const allowedTypes = [
         "image/jpeg",
         "image/png",
-        "image/gif",
         "image/webp"
     ];
 
-    // Check the reported file type
     if (!allowedTypes.includes(file.type)) {
-        alert("Please choose a JPG, PNG, GIF, or WebP image.");
+        alert(
+            "Please choose a JPG, PNG, or WebP photo. " +
+            "Some iPhone HEIC photos may need conversion first."
+        );
         input.value = "";
         return;
     }
 
-    // Check the file size
-    if (file.size === 0 || file.size > 500000) {
-        alert("Please choose a photo smaller than 500 KB.");
+    if (file.size === 0 || file.size > 15 * 1024 * 1024) {
+        alert("Please choose a photo smaller than 15 MB.");
+        input.value = "";
+        return;
+    }
+
+    const board = boards.find(board => board.id === boardId);
+
+    if (!board) {
         input.value = "";
         return;
     }
 
     try {
-        // Read the beginning of the file
-        const buffer = await file.slice(0, 16).arrayBuffer();
-        const bytes = new Uint8Array(buffer);
+        // Create a smaller copy
+        const compressedImage = await compressPhoto(file);
 
-        const startsWith = (...signature) =>
-            signature.every((byte, index) => bytes[index] === byte);
-
-        // Check common image file signatures
-        const isJPEG = startsWith(0xFF, 0xD8, 0xFF);
-
-        const isPNG = startsWith(
-            0x89, 0x50, 0x4E, 0x47,
-            0x0D, 0x0A, 0x1A, 0x0A
-        );
-
-        const isGIF =
-            startsWith(0x47, 0x49, 0x46, 0x38, 0x37, 0x61) ||
-            startsWith(0x47, 0x49, 0x46, 0x38, 0x39, 0x61);
-
-        const isWebP =
-            startsWith(0x52, 0x49, 0x46, 0x46) &&
-            bytes[8] === 0x57 &&
-            bytes[9] === 0x45 &&
-            bytes[10] === 0x42 &&
-            bytes[11] === 0x50;
-
-        const validType =
-            (file.type === "image/jpeg" && isJPEG) ||
-            (file.type === "image/png" && isPNG) ||
-            (file.type === "image/gif" && isGIF) ||
-            (file.type === "image/webp" && isWebP);
-
-        if (!validType) {
-            alert("This file doesn't match a supported image format.");
-            input.value = "";
-            return;
-        }
-
-        // Ask for a title
         const title = prompt(
             "🎀 Give this memory a title:",
             "A little moment ♡"
         );
 
-        if (title === null) {
-            input.value = "";
-            return;
-        }
+        if (title === null) return;
 
-        // Ask for a description
         const description = prompt(
             "💌 Describe this memory:",
             ""
         );
 
-        if (description === null) {
-            input.value = "";
+        if (description === null) return;
+
+        const photo = {
+            id: crypto.randomUUID(),
+            src: compressedImage,
+            title: title.trim().slice(0, 200) ||
+                "A little moment ♡",
+            description: description.trim().slice(0, 5000),
+            date: new Date().toLocaleDateString()
+        };
+
+        board.photos.push(photo);
+
+        if (!saveBoards()) {
+            board.photos.pop();
             return;
         }
 
-        const reader = new FileReader();
-
-        reader.onload = function(event) {
-            const board = boards.find(board => board.id === boardId);
-
-            if (!board) return;
-
-            const photo = {
-                id: crypto.randomUUID(),
-                src: event.target.result,
-                title: title.trim().slice(0, 200) ||
-                    "A little moment ♡",
-                description: description.trim().slice(0, 5000),
-                date: new Date().toLocaleDateString()
-            };
-
-            board.photos.push(photo);
-
-            if (!saveBoards()) {
-                board.photos.pop();
-                return;
-            }
-
-            displayBoards();
-        };
-
-        reader.onerror = function() {
-            alert("Sorry, this photo couldn't be read.");
-        };
-
-        reader.readAsDataURL(file);
+        displayBoards();
 
     } catch (error) {
-        console.error("Photo upload failed:", error);
-        alert("Something went wrong while checking your photo.");
+        console.error("Photo processing failed:", error);
+
+        alert(
+            "This photo couldn't be processed. " +
+            "Try a JPEG copy or a smaller image."
+        );
+
     } finally {
         input.value = "";
     }
