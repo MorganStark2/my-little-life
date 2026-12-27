@@ -1,0 +1,686 @@
+/* =========================
+   APP COLOR THEMES
+========================= */
+
+/* 🍓 Strawberry Milk */
+:root,
+[data-theme="strawberry"] {
+    --background: #FFF9F5;
+    --header: #FADADD;
+    --primary: #A76D83;
+    --secondary: #E9D5F5;
+    --secondary-hover: #DCC2EF;
+    --text: #66565F;
+    --card: #FFFFFF;
+    --board: #FFF5FA;
+    --border: #F8E0EC;
+    --delete: #F8C8D8;
+    --delete-hover: #F2AFC5;
+}
+
+/* 💜 Lavender Dreams */
+[data-theme="lavender"] {
+    --background: #FAF7FF;
+    --header: #E8D9FA;
+    --primary: #8C72B0;
+    --secondary: #E1D5F7;
+    --secondary-hover: #D0BEED;
+    --text: #62576F;
+    --card: #FFFFFF;
+    --board: #F5F0FF;
+    --border: #E5D8F5;
+    --delete: #E9CFEF;
+    --delete-hover: #DDBBE6;
+}
+
+/* 🌿 Matcha Morning */
+[data-theme="matcha"] {
+    --background: #FAFCF7;
+    --header: #DDEBD5;
+    --primary: #6E9376;
+    --secondary: #D9EAD3;
+    --secondary-hover: #C6DDBD;
+    --text: #53675A;
+    --card: #FFFFFF;
+    --board: #F1F8EE;
+    --border: #DCEBD7;
+    --delete: #E6D9CF;
+    --delete-hover: #D9C7B9;
+}
+
+/* 🍯 Honey Butter */
+[data-theme="honey"] {
+    --background: #FFFCF2;
+    --header: #FFF0BD;
+    --primary: #B18A51;
+    --secondary: #FFE6B5;
+    --secondary-hover: #F8D99D;
+    --text: #71614E;
+    --card: #FFFFFF;
+    --board: #FFF8E5;
+    --border: #F6E7BE;
+    --delete: #F8D8C8;
+    --delete-hover: #EDC4B0;
+}
+
+/* 🩵 Blueberry Cloud */
+[data-theme="blueberry"] {
+    --background: #F7FBFF;
+    --header: #D9ECFA;
+    --primary: #7195B5;
+    --secondary: #DCEBFA;
+    --secondary-hover: #C8DFF3;
+    --text: #536A7D;
+    --card: #FFFFFF;
+    --board: #F0F7FF;
+    --border: #DCEAF5;
+    --delete: #E5D8ED;
+    --delete-hover: #D8C6E5;
+}
+/* The overall appearance of our app */
+
+body {
+    margin: 0;
+    font-family: 'Segoe UI', sans-serif;
+    background-color: var(--background);
+    color: var(--text);
+}
+
+/* Our cute pink header */
+
+header {
+    background-color: var(--header);
+    text-align: center;
+    padding: 35px 15px;
+    border-radius: 0 0 30px 30px;
+}
+
+header h1 {
+    color: var(--primary);
+    font-size: 32px;
+}
+
+header h1 {
+    color: #A76D83;
+    font-size: 32px;
+}
+
+header p {
+    font-size: 15px;
+}
+
+/* Navigation buttons */
+
+nav {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 20px;
+}
+
+button {
+    background-color: var(--secondary);
+    color: var(--text);
+    border: none;
+    border-radius: 20px;
+    padding: 12px 18px;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+button:hover {
+    background-color: var(--secondary-hover);
+}
+
+
+/* Main content */
+
+main {
+    max-width: 900px;
+    margin: auto;
+    padding: 20px;
+}
+
+.page {
+    background-color: var(--card);
+    padding: 25px;
+    border-radius: 25px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+}
+
+/* Hide pages we aren't viewing */
+
+.hidden {
+    display: none;
+}
+/* MEMORY BOARDS */
+
+.board-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 25px 0;
+}
+
+.board-controls input {
+    flex: 1;
+    min-width: 180px;
+    padding: 12px;
+    border: 2px solid #FADADD;
+    border-radius: 15px;
+    font-size: 14px;
+    outline: none;
+}
+
+.board-controls input:focus {
+    border-color: #CBA6E8;
+}
+
+.memory-board {
+    background-color: var(--board);
+    border: 2px solid var(--border);
+    border-radius: 22px;
+    padding: 20px;
+    margin-bottom: 25px;
+}
+
+.memory-board h3 {
+    color: var(--primary);
+    margin-top: 0;
+}
+
+.board-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.photo-grid {
+    columns: 3 180px;
+    column-gap: 15px;
+    margin-top: 20px;
+}
+
+.photo-card {
+    break-inside: avoid;
+    margin-bottom: 15px;
+    background: white;
+    padding: 8px;
+    border-radius: 16px;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.06);
+}
+
+.photo-card img {
+    width: 100%;
+    height: auto;
+    display: block;
+    border-radius: 12px;
+}
+
+.photo-upload {
+    margin-top: 15px;
+    max-width: 100%;
+}
+
+.delete-button {
+    background-color: var(--delete);
+}
+
+.delete-button:hover {
+    background-color: var(--delete-hover);
+}
+
+.empty-message {
+    color: #A58B98;
+    font-style: italic;
+    text-align: center;
+    padding: 20px;
+}
+
+@media (max-width: 600px) {
+    main {
+        padding: 12px;
+    }
+
+    .page {
+        padding: 16px;
+    }
+
+    .photo-grid {
+        columns: 2 120px;
+    }
+}
+/* PIN TITLES AND DESCRIPTIONS */
+
+.photo-card h4 {
+    color: #A76D83;
+    font-size: 15px;
+    margin: 12px 5px 5px;
+}
+
+.photo-card p {
+    color: #7D6B75;
+    font-size: 13px;
+    line-height: 1.5;
+    margin: 5px;
+    overflow-wrap: anywhere;
+}
+
+.photo-card small {
+    display: inline-block;
+    color: #B49AA7;
+    font-size: 11px;
+    margin: 5px;
+}
+
+.photo-card button {
+    font-size: 12px;
+    padding: 8px 12px;
+    margin: 5px 3px;
+}
+/* THEME SELECTOR */
+
+.theme-selector {
+    margin-top: 20px;
+}
+
+.theme-selector label {
+    display: block;
+    margin-bottom: 10px;
+    font-size: 14px;
+    color: var(--text);
+}
+
+.theme-selector select {
+    background-color: var(--card);
+    color: var(--text);
+    border: 2px solid var(--primary);
+    border-radius: 15px;
+    padding: 10px 15px;
+    font-size: 14px;
+    cursor: pointer;
+    max-width: 100%;
+}
+
+/* Extra theme styling */
+
+.board-controls input {
+    border-color: var(--border);
+    color: var(--text);
+}
+
+.board-controls input:focus {
+    border-color: var(--primary);
+}
+
+.photo-card {
+    background-color: var(--card);
+}
+
+.photo-card h4 {
+    color: var(--primary);
+}
+
+.photo-card p {
+    color: var(--text);
+}
+
+.photo-card small {
+    color: var(--primary);
+}
+/* =========================
+   MY LITTLE NOTES
+========================= */
+
+.note-form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    background-color: var(--board);
+    border: 2px solid var(--border);
+    padding: 20px;
+    border-radius: 22px;
+    margin: 25px 0;
+}
+
+.note-form input,
+.note-form textarea,
+.note-form select {
+    padding: 12px;
+    border: 2px solid var(--border);
+    border-radius: 14px;
+    font-family: inherit;
+    font-size: 14px;
+    color: var(--text);
+    background-color: var(--card);
+}
+
+.note-form textarea {
+    resize: vertical;
+    min-height: 120px;
+}
+
+.note-form input:focus,
+.note-form textarea:focus,
+.note-form select:focus {
+    outline: none;
+    border-color: var(--primary);
+}
+
+.note-form button {
+    align-self: flex-start;
+}
+
+.notes-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+    gap: 18px;
+    margin-top: 25px;
+}
+
+.note-card {
+    padding: 20px;
+    border-radius: 20px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+    overflow-wrap: anywhere;
+}
+
+.note-card h3 {
+    margin-top: 0;
+    color: #66565F;
+}
+
+.note-card p {
+    white-space: pre-wrap;
+    line-height: 1.6;
+    color: #66565F;
+}
+
+.note-card small {
+    display: block;
+    color: #766873;
+    margin-bottom: 15px;
+}
+
+.note-card button {
+    margin: 5px 5px 0 0;
+    font-size: 12px;
+}
+
+/* Individual pastel note colors */
+
+.note-pink {
+    background-color: #FCE4EC;
+}
+
+.note-lavender {
+    background-color: #EDE2FA;
+}
+
+.note-green {
+    background-color: #E3F0DD;
+}
+
+.note-yellow {
+    background-color: #FFF1C9;
+}
+
+.note-blue {
+    background-color: #DFEFFA;
+}
+/* =========================
+   HABIT TRACKER
+========================= */
+
+.habit-form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 25px 0;
+}
+
+.habit-form input {
+    flex: 1;
+    min-width: 180px;
+    padding: 12px;
+    border: 2px solid var(--border);
+    border-radius: 15px;
+    font-size: 14px;
+    color: var(--text);
+    background-color: var(--card);
+}
+
+.habit-form input:focus {
+    outline: none;
+    border-color: var(--primary);
+}
+
+.habit-progress {
+    background-color: var(--board);
+    border: 2px solid var(--border);
+    border-radius: 22px;
+    padding: 20px;
+    margin-bottom: 25px;
+}
+
+.habit-progress h3 {
+    color: var(--primary);
+    margin-top: 0;
+}
+
+.progress-bar {
+    height: 15px;
+    background-color: var(--border);
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+#habitProgressFill {
+    height: 100%;
+    width: 0%;
+    background-color: var(--primary);
+    border-radius: 20px;
+    transition: width 0.3s ease;
+}
+
+.habit-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 15px;
+    background-color: var(--board);
+    border: 2px solid var(--border);
+    border-radius: 20px;
+    padding: 18px;
+    margin-bottom: 12px;
+}
+
+.habit-info {
+    flex: 1;
+}
+
+.habit-info h3 {
+    margin: 0 0 6px;
+    color: var(--primary);
+    font-size: 17px;
+}
+
+.habit-info p {
+    margin: 0;
+    font-size: 13px;
+    color: var(--text);
+}
+
+.habit-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.habit-check {
+    width: 24px;
+    height: 24px;
+    accent-color: var(--primary);
+    cursor: pointer;
+}
+
+.habit-actions label {
+    font-size: 13px;
+    cursor: pointer;
+}
+
+@media (max-width: 600px) {
+    .habit-card {
+        align-items: flex-start;
+    }
+
+    .habit-actions {
+        flex-wrap: wrap;
+    }
+}
+/* =========================
+   GOALS & BUCKET LISTS
+========================= */
+
+.goal-form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    background-color: var(--board);
+    border: 2px solid var(--border);
+    border-radius: 22px;
+    padding: 20px;
+    margin: 25px 0;
+}
+
+.goal-form input,
+.goal-form select {
+    padding: 12px;
+    border: 2px solid var(--border);
+    border-radius: 14px;
+    background-color: var(--card);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 14px;
+}
+
+.goal-form input:focus,
+.goal-form select:focus {
+    outline: none;
+    border-color: var(--primary);
+}
+
+.goal-form button {
+    align-self: flex-start;
+}
+
+.goal-progress {
+    background-color: var(--board);
+    border: 2px solid var(--border);
+    border-radius: 22px;
+    padding: 20px;
+    margin-bottom: 25px;
+}
+
+.goal-progress h3 {
+    color: var(--primary);
+    margin-top: 0;
+}
+
+#goalProgressFill {
+    height: 100%;
+    width: 0%;
+    background-color: var(--primary);
+    border-radius: 20px;
+    transition: width 0.3s ease;
+}
+
+.goal-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 15px;
+    background-color: var(--board);
+    border: 2px solid var(--border);
+    border-radius: 20px;
+    padding: 18px;
+    margin-bottom: 12px;
+}
+
+.goal-info {
+    flex: 1;
+    min-width: 180px;
+}
+
+.goal-info h3 {
+    margin: 0 0 8px;
+    color: var(--primary);
+    font-size: 17px;
+}
+
+.goal-info p {
+    margin: 4px 0;
+    font-size: 13px;
+    color: var(--text);
+}
+
+.goal-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.goal-check {
+    width: 24px;
+    height: 24px;
+    accent-color: var(--primary);
+    cursor: pointer;
+}
+
+.goal-completed h3 {
+    text-decoration: line-through;
+    opacity: 0.65;
+}
+
+@media (max-width: 600px) {
+    .goal-actions {
+        flex-wrap: wrap;
+    }
+}
+/* =========================
+   BACKUP & SETTINGS
+========================= */
+
+.backup-card {
+    background-color: var(--board);
+    border: 2px solid var(--border);
+    border-radius: 22px;
+    padding: 22px;
+    margin: 20px 0;
+}
+
+.backup-card h3 {
+    color: var(--primary);
+    margin-top: 0;
+}
+
+.backup-card p {
+    line-height: 1.6;
+    color: var(--text);
+}
+
+.backup-card input {
+    display: block;
+    margin: 15px 0;
+    max-width: 100%;
+    color: var(--text);
+}
+
+.backup-card button {
+    margin-top: 10px;
+}

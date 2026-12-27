@@ -1,0 +1,1012 @@
+function showPage(pageId) {
+
+    // Find all the pages
+    const pages = document.querySelectorAll('.page');
+
+    // Hide every page
+    pages.forEach(function(page) {
+        page.classList.add('hidden');
+    });
+
+    // Find the page we want to show
+    const selectedPage = document.getElementById(pageId);
+
+    // Show that page
+    selectedPage.classList.remove('hidden');
+}
+// Our collection of memory boards
+let boards = [];
+
+// Load saved boards when the website opens
+try {
+    boards = JSON.parse(localStorage.getItem("myLifeBoards")) || [];
+} catch (error) {
+    console.error("Could not load saved boards:", error);
+    boards = [];
+}
+
+// Save boards to this browser
+function saveBoards() {
+    try {
+        localStorage.setItem("myLifeBoards", JSON.stringify(boards));
+        return true;
+    } catch (error) {
+        alert("Storage is full! Your latest change could not be saved.");
+        return false;
+    }
+}
+
+// Create a new board
+function createBoard() {
+    const input = document.getElementById("boardName");
+    const name = input.value.trim();
+
+    if (name === "") {
+        alert("Give your board a cute name first! 🌷");
+        return;
+    }
+
+    const newBoard = {
+        id: crypto.randomUUID(),
+        name: name,
+        photos: []
+    };
+
+    boards.push(newBoard);
+
+    if (!saveBoards()) {
+        boards.pop();
+        return;
+    }
+
+    input.value = "";
+    displayBoards();
+}
+
+// Delete a board
+function deleteBoard(boardId) {
+    if (!confirm("Delete this board and all its photos?")) {
+        return;
+    }
+
+    const previousBoards = boards;
+    boards = boards.filter(board => board.id !== boardId);
+
+    if (!saveBoards()) {
+        boards = previousBoards;
+        return;
+    }
+
+    displayBoards();
+}
+
+// Upload a photo to a board
+function uploadPhoto(boardId, input) {
+    const file = input.files[0];
+
+    if (!file) return;
+
+    if (!file.type.startsWith("image/")) {
+        alert("Please choose an image file.");
+        input.value = "";
+        return;
+    }
+
+    if (file.size > 500000) {
+        alert("For now, please choose a photo smaller than 500 KB.");
+        input.value = "";
+        return;
+    }
+
+    // Ask for a title
+    const title = prompt(
+        "🎀 Give this memory a title:",
+        "A little moment ♡"
+    );
+
+    if (title === null) {
+        input.value = "";
+        return;
+    }
+
+    // Ask for a description
+    const description = prompt(
+        "💌 Write a little description of this memory:",
+        ""
+    );
+
+    if (description === null) {
+        input.value = "";
+        return;
+    }
+
+    const reader = new FileReader();
+
+    reader.onload = function(event) {
+        const board = boards.find(board => board.id === boardId);
+
+        if (!board) return;
+
+        const photo = {
+            id: crypto.randomUUID(),
+            src: event.target.result,
+            title: title.trim() || "A little moment ♡",
+            description: description.trim(),
+            date: new Date().toLocaleDateString()
+        };
+
+        board.photos.push(photo);
+
+        if (!saveBoards()) {
+            board.photos.pop();
+            return;
+        }
+
+        displayBoards();
+    };
+
+    reader.readAsDataURL(file);
+}
+
+// Delete an individual photo
+function deletePhoto(boardId, photoId) {
+    const board = boards.find(board => board.id === boardId);
+
+    if (!board) return;
+
+    if (!confirm("Remove this photo?")) return;
+
+    const previousPhotos = board.photos;
+
+    board.photos = board.photos.filter(photo => photo.id !== photoId);
+
+    if (!saveBoards()) {
+        board.photos = previousPhotos;
+        return;
+    }
+
+    displayBoards();
+}
+
+// Show all boards on the page
+function displayBoards() {
+    const container = document.getElementById("boardsContainer");
+
+    container.innerHTML = "";
+
+    if (boards.length === 0) {
+        const message = document.createElement("p");
+        message.className = "empty-message";
+        message.textContent = "No boards yet! Create your first little collection ♡";
+        container.appendChild(message);
+        return;
+    }
+
+    boards.forEach(function(board) {
+        const boardElement = document.createElement("div");
+        boardElement.className = "memory-board";
+
+        const header = document.createElement("div");
+        header.className = "board-header";
+
+        const title = document.createElement("h3");
+        title.textContent = "🌷 " + board.name;
+
+        const deleteButton = document.createElement("button");
+        deleteButton.className = "delete-button";
+        deleteButton.textContent = "Delete Board";
+        deleteButton.addEventListener("click", function() {
+            deleteBoard(board.id);
+        });
+
+        header.appendChild(title);
+        header.appendChild(deleteButton);
+
+        const uploadLabel = document.createElement("label");
+        uploadLabel.textContent = "Add a memory 📸 ";
+
+        const uploadInput = document.createElement("input");
+        uploadInput.type = "file";
+        uploadInput.accept = "image/*";
+        uploadInput.className = "photo-upload";
+
+        uploadInput.addEventListener("change", function() {
+            uploadPhoto(board.id, uploadInput);
+        });
+
+        uploadLabel.appendChild(uploadInput);
+
+        const grid = document.createElement("div");
+        grid.className = "photo-grid";
+
+        board.photos.forEach(function(photo) {
+            const card = document.createElement("div");
+            card.className = "photo-card";
+
+            const image = document.createElement("img");
+            image.src = photo.src;
+            image.alt = "Memory photo";
+
+            const removeButton = document.createElement("button");
+            removeButton.className = "delete-button";
+            removeButton.textContent = "Remove ♡";
+
+            removeButton.addEventListener("click", function() {
+                deletePhoto(board.id, photo.id);
+            });
+
+// Create the photo title
+const photoTitle = document.createElement("h4");
+photoTitle.textContent = photo.title || "A little moment ♡";
+
+// Create the photo description
+const photoDescription = document.createElement("p");
+photoDescription.textContent = photo.description || "";
+
+// Create the date
+const photoDate = document.createElement("small");
+photoDate.textContent = photo.date || "";
+
+// Create an edit button
+const editButton = document.createElement("button");
+editButton.textContent = "✏️ Edit";
+
+// Make the edit button work
+editButton.addEventListener("click", function() {
+    editPhoto(board.id, photo.id);
+});
+
+// Add everything to the photo card
+card.appendChild(image);
+card.appendChild(photoTitle);
+card.appendChild(photoDescription);
+card.appendChild(photoDate);
+card.appendChild(document.createElement("br"));
+card.appendChild(editButton);
+card.appendChild(removeButton);
+
+grid.appendChild(card);
+        });
+
+        boardElement.appendChild(header);
+        boardElement.appendChild(uploadLabel);
+        boardElement.appendChild(grid);
+
+        container.appendChild(boardElement);
+    });
+}
+
+// Display saved boards when the page loads
+displayBoards();
+function editPhoto(boardId, photoId) {
+    const board = boards.find(board => board.id === boardId);
+
+    if (!board) return;
+
+    const photo = board.photos.find(photo => photo.id === photoId);
+
+    if (!photo) return;
+
+    const newTitle = prompt(
+        "🎀 Edit your memory title:",
+        photo.title || ""
+    );
+
+    if (newTitle === null) return;
+
+    const newDescription = prompt(
+        "💌 Edit your memory description:",
+        photo.description || ""
+    );
+
+    if (newDescription === null) return;
+
+    const oldTitle = photo.title;
+    const oldDescription = photo.description;
+
+    photo.title = newTitle.trim() || "A little moment ♡";
+    photo.description = newDescription.trim();
+
+    if (!saveBoards()) {
+        photo.title = oldTitle;
+        photo.description = oldDescription;
+        return;
+    }
+
+    displayBoards();
+}
+// Change the app's color theme
+function changeTheme(theme) {
+
+    // Apply the chosen theme
+    document.documentElement.setAttribute("data-theme", theme);
+
+    // Save the theme in the browser
+    localStorage.setItem("myLifeTheme", theme);
+}
+
+// Load the saved theme when the website opens
+const savedTheme = localStorage.getItem("myLifeTheme") || "strawberry";
+
+// Apply the saved theme
+changeTheme(savedTheme);
+
+// Update the dropdown to show the saved theme
+document.getElementById("themeSelect").value = savedTheme;
+// =========================
+// MY LITTLE NOTES
+// =========================
+
+// Load saved notes
+let notes = [];
+
+try {
+    notes = JSON.parse(localStorage.getItem("myLifeNotes")) || [];
+} catch (error) {
+    console.error("Could not load notes:", error);
+    notes = [];
+}
+
+// Save notes to browser storage
+function saveNotes() {
+    try {
+        localStorage.setItem("myLifeNotes", JSON.stringify(notes));
+        return true;
+    } catch (error) {
+        alert("Your notes could not be saved. Browser storage may be full.");
+        return false;
+    }
+}
+
+// Create a new note
+function createNote() {
+    const titleInput = document.getElementById("noteTitle");
+    const contentInput = document.getElementById("noteContent");
+    const colorInput = document.getElementById("noteColor");
+
+    const title = titleInput.value.trim();
+    const content = contentInput.value.trim();
+    const color = colorInput.value;
+
+    if (!title || !content) {
+        alert("Please add a title and some text first! 🌷");
+        return;
+    }
+
+    const newNote = {
+        id: crypto.randomUUID(),
+        title: title,
+        content: content,
+        color: color,
+        date: new Date().toLocaleDateString()
+    };
+
+    notes.unshift(newNote);
+
+    if (!saveNotes()) {
+        notes.shift();
+        return;
+    }
+
+    titleInput.value = "";
+    contentInput.value = "";
+    colorInput.value = "pink";
+
+    displayNotes();
+}
+
+// Delete a note
+function deleteNote(noteId) {
+    if (!confirm("Delete this little note?")) return;
+
+    const previousNotes = notes;
+
+    notes = notes.filter(note => note.id !== noteId);
+
+    if (!saveNotes()) {
+        notes = previousNotes;
+        return;
+    }
+
+    displayNotes();
+}
+
+// Edit a note
+function editNote(noteId) {
+    const note = notes.find(note => note.id === noteId);
+
+    if (!note) return;
+
+    const newTitle = prompt("Edit your note title:", note.title);
+
+    if (newTitle === null) return;
+
+    const newContent = prompt("Edit your note:", note.content);
+
+    if (newContent === null) return;
+
+    if (!newTitle.trim() || !newContent.trim()) {
+        alert("Your note needs a title and some text.");
+        return;
+    }
+
+    const oldTitle = note.title;
+    const oldContent = note.content;
+
+    note.title = newTitle.trim();
+    note.content = newContent.trim();
+
+    if (!saveNotes()) {
+        note.title = oldTitle;
+        note.content = oldContent;
+        return;
+    }
+
+    displayNotes();
+}
+
+// Display all notes
+function displayNotes() {
+    const container = document.getElementById("notesContainer");
+
+    container.innerHTML = "";
+
+    if (notes.length === 0) {
+        const message = document.createElement("p");
+        message.className = "empty-message";
+        message.textContent = "No notes yet! Write your first little thought ♡";
+        container.appendChild(message);
+        return;
+    }
+
+    notes.forEach(function(note) {
+        const card = document.createElement("div");
+
+        const allowedColors = ["pink", "lavender", "green", "yellow", "blue"];
+        const safeColor = allowedColors.includes(note.color) ? note.color : "pink";
+
+        card.className = "note-card note-" + safeColor;
+
+        const title = document.createElement("h3");
+        title.textContent = note.title;
+
+        const content = document.createElement("p");
+        content.textContent = note.content;
+
+        const date = document.createElement("small");
+        date.textContent = note.date;
+
+        const editButton = document.createElement("button");
+        editButton.textContent = "✏️ Edit";
+
+        editButton.addEventListener("click", function() {
+            editNote(note.id);
+        });
+
+        const deleteButton = document.createElement("button");
+        deleteButton.className = "delete-button";
+        deleteButton.textContent = "🗑️ Delete";
+
+        deleteButton.addEventListener("click", function() {
+            deleteNote(note.id);
+        });
+
+        card.appendChild(title);
+        card.appendChild(content);
+        card.appendChild(date);
+        card.appendChild(editButton);
+        card.appendChild(deleteButton);
+
+        container.appendChild(card);
+    });
+}
+
+// Show saved notes when the website loads
+displayNotes();
+// =========================
+// MY LITTLE HABITS
+// =========================
+
+// Load saved habits
+let habits = [];
+
+try {
+    habits = JSON.parse(localStorage.getItem("myLifeHabits")) || [];
+} catch (error) {
+    console.error("Could not load habits:", error);
+    habits = [];
+}
+
+// Get today's date in local time
+function getToday() {
+    const date = new Date();
+
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, "0");
+    const day = String(date.getDate()).padStart(2, "0");
+
+    return `${year}-${month}-${day}`;
+}
+
+// Create a new habit
+function createHabit() {
+    const input = document.getElementById("habitName");
+    const name = input.value.trim();
+
+    if (!name) {
+        alert("Give your habit a name first! 🌷");
+        return;
+    }
+
+    const newHabit = {
+        id: crypto.randomUUID(),
+        name: name,
+        completedDates: []
+    };
+
+    habits.push(newHabit);
+
+    saveHabits();
+
+    input.value = "";
+
+    displayHabits();
+}
+
+// Save habits
+function saveHabits() {
+    localStorage.setItem("myLifeHabits", JSON.stringify(habits));
+}
+
+// Check or uncheck a habit
+function toggleHabit(habitId) {
+    const habit = habits.find(habit => habit.id === habitId);
+
+    if (!habit) return;
+
+    const today = getToday();
+
+    if (habit.completedDates.includes(today)) {
+        habit.completedDates = habit.completedDates.filter(
+            date => date !== today
+        );
+    } else {
+        habit.completedDates.push(today);
+    }
+
+    saveHabits();
+    displayHabits();
+}
+
+// Delete a habit
+function deleteHabit(habitId) {
+    if (!confirm("Delete this habit and its progress?")) return;
+
+    habits = habits.filter(habit => habit.id !== habitId);
+
+    saveHabits();
+    displayHabits();
+}
+
+// Calculate the current streak
+function calculateStreak(completedDates) {
+    const completed = new Set(completedDates);
+
+    let streak = 0;
+    const date = new Date();
+
+    // If not completed today, start checking yesterday
+    if (!completed.has(getToday())) {
+        date.setDate(date.getDate() - 1);
+    }
+
+    while (true) {
+        const year = date.getFullYear();
+        const month = String(date.getMonth() + 1).padStart(2, "0");
+        const day = String(date.getDate()).padStart(2, "0");
+
+        const dateString = `${year}-${month}-${day}`;
+
+        if (!completed.has(dateString)) break;
+
+        streak++;
+
+        date.setDate(date.getDate() - 1);
+    }
+
+    return streak;
+}
+
+// Update the daily progress bar
+function updateHabitProgress() {
+    const today = getToday();
+
+    const total = habits.length;
+
+    const completed = habits.filter(habit =>
+        habit.completedDates.includes(today)
+    ).length;
+
+    const percentage = total === 0 ? 0 : (completed / total) * 100;
+
+    document.getElementById("habitProgressText").textContent =
+        `${completed} of ${total} habits completed today ♡`;
+
+    document.getElementById("habitProgressFill").style.width =
+        percentage + "%";
+}
+
+// Display habits
+function displayHabits() {
+    const container = document.getElementById("habitsContainer");
+
+    container.innerHTML = "";
+
+    if (habits.length === 0) {
+        const message = document.createElement("p");
+        message.className = "empty-message";
+        message.textContent = "No habits yet! Add your first little goal ♡";
+        container.appendChild(message);
+    }
+
+    habits.forEach(function(habit) {
+        const card = document.createElement("div");
+        card.className = "habit-card";
+
+        const info = document.createElement("div");
+        info.className = "habit-info";
+
+        const title = document.createElement("h3");
+        title.textContent = "🌷 " + habit.name;
+
+        const streak = document.createElement("p");
+        streak.textContent =
+            "🔥 " + calculateStreak(habit.completedDates) + " day streak";
+
+        info.appendChild(title);
+        info.appendChild(streak);
+
+        const actions = document.createElement("div");
+        actions.className = "habit-actions";
+
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.className = "habit-check";
+        checkbox.checked = habit.completedDates.includes(getToday());
+
+        checkbox.addEventListener("change", function() {
+            toggleHabit(habit.id);
+        });
+
+        const label = document.createElement("label");
+        label.textContent = "Done today ♡";
+
+        const deleteButton = document.createElement("button");
+        deleteButton.className = "delete-button";
+        deleteButton.textContent = "🗑️";
+
+        deleteButton.addEventListener("click", function() {
+            deleteHabit(habit.id);
+        });
+
+        actions.appendChild(checkbox);
+        actions.appendChild(label);
+        actions.appendChild(deleteButton);
+
+        card.appendChild(info);
+        card.appendChild(actions);
+
+        container.appendChild(card);
+    });
+
+    updateHabitProgress();
+}
+
+// Show saved habits when the website opens
+displayHabits();
+// =========================
+// MY GOALS & DREAMS
+// =========================
+
+// Load saved goals
+let goals = [];
+
+try {
+    goals = JSON.parse(localStorage.getItem("myLifeGoals")) || [];
+} catch (error) {
+    console.error("Could not load goals:", error);
+    goals = [];
+}
+
+// Save goals
+function saveGoals() {
+    try {
+        localStorage.setItem("myLifeGoals", JSON.stringify(goals));
+        return true;
+    } catch (error) {
+        alert("Your goals could not be saved. Browser storage may be full.");
+        return false;
+    }
+}
+
+// Create a goal
+function createGoal() {
+    const nameInput = document.getElementById("goalName");
+    const categoryInput = document.getElementById("goalCategory");
+    const dateInput = document.getElementById("goalDate");
+
+    const name = nameInput.value.trim();
+
+    if (!name) {
+        alert("Give your goal a name first! 🌷");
+        return;
+    }
+
+    const newGoal = {
+        id: crypto.randomUUID(),
+        name: name,
+        category: categoryInput.value,
+        targetDate: dateInput.value,
+        completed: false
+    };
+
+    goals.push(newGoal);
+
+    if (!saveGoals()) {
+        goals.pop();
+        return;
+    }
+
+    nameInput.value = "";
+    dateInput.value = "";
+
+    displayGoals();
+}
+
+// Complete or uncomplete a goal
+function toggleGoal(goalId) {
+    const goal = goals.find(goal => goal.id === goalId);
+
+    if (!goal) return;
+
+    goal.completed = !goal.completed;
+
+    if (!saveGoals()) {
+        goal.completed = !goal.completed;
+        return;
+    }
+
+    displayGoals();
+}
+
+// Delete a goal
+function deleteGoal(goalId) {
+    if (!confirm("Delete this goal?")) return;
+
+    const previousGoals = goals;
+
+    goals = goals.filter(goal => goal.id !== goalId);
+
+    if (!saveGoals()) {
+        goals = previousGoals;
+        return;
+    }
+
+    displayGoals();
+}
+
+// Update progress bar
+function updateGoalProgress() {
+    const total = goals.length;
+    const completed = goals.filter(goal => goal.completed).length;
+
+    const percentage = total === 0 ? 0 : (completed / total) * 100;
+
+    document.getElementById("goalProgressText").textContent =
+        `${completed} of ${total} goals completed ♡`;
+
+    document.getElementById("goalProgressFill").style.width =
+        percentage + "%";
+}
+
+// Display goals
+function displayGoals() {
+    const container = document.getElementById("goalsContainer");
+
+    container.innerHTML = "";
+
+    if (goals.length === 0) {
+        const message = document.createElement("p");
+        message.className = "empty-message";
+        message.textContent = "No goals yet! Dream up something wonderful ♡";
+        container.appendChild(message);
+    }
+
+    const categoryNames = {
+        personal: "🌷 Personal",
+        school: "📚 School & Learning",
+        health: "🌿 Health & Wellness",
+        travel: "✈️ Travel & Adventures",
+        creative: "🎨 Creative Projects",
+        bucket: "⭐ Bucket List"
+    };
+
+    goals.forEach(function(goal) {
+        const card = document.createElement("div");
+        card.className = "goal-card";
+
+        if (goal.completed) {
+            card.classList.add("goal-completed");
+        }
+
+        const info = document.createElement("div");
+        info.className = "goal-info";
+
+        const title = document.createElement("h3");
+        title.textContent = goal.name;
+
+        const category = document.createElement("p");
+        category.textContent =
+            categoryNames[goal.category] || "🌷 Personal";
+
+        const date = document.createElement("p");
+
+        if (goal.targetDate) {
+            date.textContent = "📅 Target: " + goal.targetDate;
+        }
+
+        info.appendChild(title);
+        info.appendChild(category);
+        info.appendChild(date);
+
+        const actions = document.createElement("div");
+        actions.className = "goal-actions";
+
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.className = "goal-check";
+        checkbox.checked = goal.completed;
+
+        checkbox.addEventListener("change", function() {
+            toggleGoal(goal.id);
+        });
+
+        const label = document.createElement("label");
+        label.textContent = "Completed ♡";
+
+        const deleteButton = document.createElement("button");
+        deleteButton.className = "delete-button";
+        deleteButton.textContent = "🗑️";
+
+        deleteButton.addEventListener("click", function() {
+            deleteGoal(goal.id);
+        });
+
+        actions.appendChild(checkbox);
+        actions.appendChild(label);
+        actions.appendChild(deleteButton);
+
+        card.appendChild(info);
+        card.appendChild(actions);
+
+        container.appendChild(card);
+    });
+
+    updateGoalProgress();
+}
+
+// Show saved goals when the website opens
+displayGoals();
+// =========================
+// BACKUP & RESTORE
+// =========================
+
+// Download a backup of the app
+function exportBackup() {
+
+    const backup = {
+        app: "My Little Life",
+        version: 1,
+        exportedAt: new Date().toISOString(),
+
+        boards: boards,
+        notes: notes,
+        habits: habits,
+        goals: goals,
+
+        theme: localStorage.getItem("myLifeTheme") || "strawberry"
+    };
+
+    // Convert our information into JSON text
+    const json = JSON.stringify(backup, null, 2);
+
+    // Create a downloadable file
+    const blob = new Blob(
+        [json],
+        { type: "application/json" }
+    );
+
+    const url = URL.createObjectURL(blob);
+
+    const link = document.createElement("a");
+    link.href = url;
+
+    const date = new Date().toISOString().slice(0, 10);
+
+    link.download = `my-little-life-backup-${date}.json`;
+
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+
+    URL.revokeObjectURL(url);
+
+    alert("Your little memories have been backed up! 💗");
+}
+// Restore a previously downloaded backup
+function importBackup() {
+    const input = document.getElementById("backupFile");
+    const file = input.files[0];
+
+    if (!file) {
+        alert("Choose a backup file first! 🌷");
+        return;
+    }
+
+    const reader = new FileReader();
+
+    reader.onload = function(event) {
+        try {
+            const backup = JSON.parse(event.target.result);
+
+            // Check that this is our app's backup
+            if (
+                backup.app !== "My Little Life" ||
+                backup.version !== 1 ||
+                !Array.isArray(backup.boards) ||
+                !Array.isArray(backup.notes) ||
+                !Array.isArray(backup.habits) ||
+                !Array.isArray(backup.goals)
+            ) {
+                alert("This doesn't look like a valid My Little Life backup.");
+                return;
+            }
+
+            const confirmed = confirm(
+                "Restoring will replace your current boards, notes, habits, and goals. Continue?"
+            );
+
+            if (!confirmed) return;
+
+            // Save restored information
+            localStorage.setItem("myLifeBoards", JSON.stringify(backup.boards));
+            localStorage.setItem("myLifeNotes", JSON.stringify(backup.notes));
+            localStorage.setItem("myLifeHabits", JSON.stringify(backup.habits));
+            localStorage.setItem("myLifeGoals", JSON.stringify(backup.goals));
+
+            const allowedThemes = [
+                "strawberry",
+                "lavender",
+                "matcha",
+                "honey",
+                "blueberry"
+            ];
+
+            const theme = allowedThemes.includes(backup.theme)
+                ? backup.theme
+                : "strawberry";
+
+            localStorage.setItem("myLifeTheme", theme);
+
+            alert("Your memories have been restored! The app will now reload. 💗");
+
+            location.reload();
+
+        } catch (error) {
+            console.error("Restore failed:", error);
+            alert("Something went wrong while reading the backup.");
+        }
+    };
+
+    reader.readAsText(file);
+}

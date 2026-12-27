@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>My Little Life 🌷</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<header>
+    <h1>🌷 My Little Life</h1>
+    <p>A little corner of the internet, just for me ♡</p>
+
+    <div class="theme-selector">
+        <label for="themeSelect">🎨 Choose your theme:</label>
+
+        <select id="themeSelect" onchange="changeTheme(this.value)">
+            <option value="strawberry">🍓 Strawberry Milk</option>
+            <option value="lavender">💜 Lavender Dreams</option>
+            <option value="matcha">🌿 Matcha Morning</option>
+            <option value="honey">🍯 Honey Butter</option>
+            <option value="blueberry">🩵 Blueberry Cloud</option>
+        </select>
+    </div>
+</header>
+    <nav>
+        <button onclick="showPage('home')">🏡 Home</button>
+        <button onclick="showPage('boards')">📌 My Boards</button>
+        <button onclick="showPage('notes')">📝 My Notes</button>
+        <button onclick="showPage('habits')">🌸 Habits</button>
+        <button onclick="showPage('goals')">🎀 Goals</button>
+        <button onclick="showPage('settings')">⚙️ Settings</button>
+    </nav>
+
+    <main>
+
+        <section id="home" class="page">
+            <h2>Welcome to your little world ♡</h2>
+            <p>Collect memories, celebrate little moments, and grow every day.</p>
+        </section>
+
+<section id="boards" class="page hidden">
+
+    <h2>📌 My Memory Boards</h2>
+
+    <p>A little collection of my favorite moments ♡</p>
+
+    <div class="board-controls">
+        <input
+            type="text"
+            id="boardName"
+            placeholder="Name your new board..."
+            maxlength="50"
+        >
+
+        <button onclick="createBoard()">
+            + Create Board 🌷
+        </button>
+    </div>
+
+    <div id="boardsContainer"></div>
+
+</section>
+        <section id="notes" class="page hidden">
+
+    <h2>📝 My Little Notes</h2>
+    <p>A cozy space for thoughts, dreams, and little reminders ♡</p>
+
+    <div class="note-form">
+
+        <input
+            type="text"
+            id="noteTitle"
+            placeholder="Give your note a title..."
+            maxlength="80"
+        >
+
+        <textarea
+            id="noteContent"
+            placeholder="Write whatever is on your mind... 💌"
+            rows="6"
+        ></textarea>
+
+        <label for="noteColor">🎨 Choose a note color:</label>
+
+        <select id="noteColor">
+            <option value="pink">🌸 Blush Pink</option>
+            <option value="lavender">💜 Lavender</option>
+            <option value="green">🌿 Sage Green</option>
+            <option value="yellow">🍯 Butter Yellow</option>
+            <option value="blue">🩵 Baby Blue</option>
+        </select>
+
+        <button onclick="createNote()">
+            + Save My Note ♡
+        </button>
+
+    </div>
+
+    <div id="notesContainer" class="notes-grid"></div>
+
+</section>
+        <section id="notes" class="page hidden">
+
+    <h2>📝 My Little Notes</h2>
+    <p>A cozy space for thoughts, dreams, and little reminders ♡</p>
+
+    <div class="note-form">
+
+        <input
+            type="text"
+            id="noteTitle"
+            placeholder="Give your note a title..."
+            maxlength="80"
+        >
+
+        <textarea
+            id="noteContent"
+            placeholder="Write whatever is on your mind... 💌"
+            rows="6"
+        ></textarea>
+
+        <label for="noteColor">🎨 Choose a note color:</label>
+
+        <select id="noteColor">
+            <option value="pink">🌸 Blush Pink</option>
+            <option value="lavender">💜 Lavender</option>
+            <option value="green">🌿 Sage Green</option>
+            <option value="yellow">🍯 Butter Yellow</option>
+            <option value="blue">🩵 Baby Blue</option>
+        </select>
+
+        <button onclick="createNote()">
+            + Save My Note ♡
+        </button>
+
+    </div>
+
+    <div id="notesContainer" class="notes-grid"></div>
+
+</section>
+        <section id="habits" class="page hidden">
+
+    <h2>🌸 My Little Habits</h2>
+    <p>Small steps make beautiful progress ♡</p>
+
+    <div class="habit-form">
+        <input
+            type="text"
+            id="habitName"
+            placeholder="Add a new habit..."
+            maxlength="60"
+        >
+
+        <button onclick="createHabit()">
+            + Add Habit 🌷
+        </button>
+    </div>
+
+    <div class="habit-progress">
+        <h3>Today's Progress ♡</h3>
+
+        <p id="habitProgressText">0 of 0 habits completed</p>
+
+        <div class="progress-bar">
+            <div id="habitProgressFill"></div>
+        </div>
+    </div>
+
+    <div id="habitsContainer"></div>
+
+</section>
+
+        <section id="goals" class="page hidden">
+
+    <h2>🎀 My Goals & Dreams</h2>
+    <p>Little dreams, big possibilities ♡</p>
+
+    <div class="goal-form">
+
+        <input
+            type="text"
+            id="goalName"
+            placeholder="What's your next little dream?"
+            maxlength="100"
+        >
+
+        <select id="goalCategory">
+            <option value="personal">🌷 Personal</option>
+            <option value="school">📚 School & Learning</option>
+            <option value="health">🌿 Health & Wellness</option>
+            <option value="travel">✈️ Travel & Adventures</option>
+            <option value="creative">🎨 Creative Projects</option>
+            <option value="bucket">⭐ Bucket List</option>
+        </select>
+
+        <label for="goalDate">📅 Target date (optional):</label>
+
+        <input type="date" id="goalDate">
+
+        <button onclick="createGoal()">
+            + Add My Goal ♡
+        </button>
+
+    </div>
+
+    <div class="goal-progress">
+        <h3>My Dream Progress ✨</h3>
+
+        <p id="goalProgressText">0 of 0 goals completed</p>
+
+        <div class="progress-bar">
+            <div id="goalProgressFill"></div>
+        </div>
+    </div>
+
+    <div id="goalsContainer"></div>
+
+</section>
+<section id="settings" class="page hidden">
+
+    <h2>⚙️ My Little Settings</h2>
+
+    <p>Keep your memories safe and sound ♡</p>
+
+    <div class="backup-card">
+
+        <h3>💾 Backup My Little Life</h3>
+
+        <p>
+            Download a copy of your boards, photos,
+            notes, habits, goals, and theme.
+        </p>
+
+        <button onclick="exportBackup()">
+            📦 Download My Backup
+        </button>
+
+    </div>
+
+    <div class="backup-card">
+
+        <h3>💌 Restore My Memories</h3>
+
+        <p>
+            Choose a previous backup file to restore
+            your saved information.
+        </p>
+
+        <input
+            type="file"
+            id="backupFile"
+            accept=".json,application/json"
+        >
+
+        <button onclick="importBackup()">
+            🌷 Restore Backup
+        </button>
+
+    </div>
+
+</section>
+    </main>
+
+    <script src="script.js"></script>
+
+</body>
+</html>
