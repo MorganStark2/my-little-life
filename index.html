@@ -63,46 +63,11 @@
         </button>
     </div>
 
-    <div id="boardsContainer"></div>
+    <!-- Gallery of memory boards -->
+<div id="boardsContainer" class="boards-gallery"></div>
 
-</section>
-        <section id="notes" class="page hidden">
-
-    <h2>📝 My Little Notes</h2>
-    <p>A cozy space for thoughts, dreams, and little reminders ♡</p>
-
-    <div class="note-form">
-
-        <input
-            type="text"
-            id="noteTitle"
-            placeholder="Give your note a title..."
-            maxlength="80"
-        >
-
-        <textarea
-            id="noteContent"
-            placeholder="Write whatever is on your mind... 💌"
-            rows="6"
-        ></textarea>
-
-        <label for="noteColor">🎨 Choose a note color:</label>
-
-        <select id="noteColor">
-            <option value="pink">🌸 Blush Pink</option>
-            <option value="lavender">💜 Lavender</option>
-            <option value="green">🌿 Sage Green</option>
-            <option value="yellow">🍯 Butter Yellow</option>
-            <option value="blue">🩵 Baby Blue</option>
-        </select>
-
-        <button onclick="createNote()">
-            + Save My Note ♡
-        </button>
-
-    </div>
-
-    <div id="notesContainer" class="notes-grid"></div>
+<!-- Individual board view -->
+<div id="boardDetail" class="hidden"></div>
 
 </section>
         <section id="notes" class="page hidden">
@@ -263,7 +228,21 @@
         </button>
 
     </div>
+    <div class="backup-card">
+    <h3>🌷 My Photo Database</h3>
 
+    <p>
+        Let's test our photo storage system!
+    </p>
+
+    <button onclick="testPhotoDatabase()">
+        💾 Test My Database
+    </button>
+
+    <p id="databaseStatus" aria-live="polite">
+        Database not tested yet.
+    </p>
+</div>
 </section>
     </main>
 

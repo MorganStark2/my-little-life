@@ -66,7 +66,7 @@
 /* 🩵 Blueberry Cloud */
 [data-theme="blueberry"] {
     --background: #F7FBFF;
-    --header: #D9ECFA;
+    --header: #d9ecfa;
     --primary: #7195B5;
     --secondary: #DCEBFA;
     --secondary-hover: #C8DFF3;
@@ -683,4 +683,414 @@ main {
 
 .backup-card button {
     margin-top: 10px;
+}
+/* SOFT EDITORIAL MAKEOVER */
+
+body {
+    font-family: 'Segoe UI', sans-serif;
+    line-height: 1.6;
+}
+
+header h1 {
+    font-family: Georgia, serif;
+    font-weight: 400;
+    letter-spacing: 1px;
+    font-size: clamp(30px, 6vw, 44px);
+}
+
+h2 {
+    font-family: Georgia, serif;
+    font-weight: 400;
+    letter-spacing: 0.5px;
+    color: var(--primary);
+}
+
+.page {
+    border: 1px solid var(--border);
+    box-shadow: 0 8px 30px rgba(80, 60, 70, 0.04);
+}
+
+button {
+    font-family: inherit;
+    letter-spacing: 0.3px;
+    transition: background-color 0.2s ease,
+                transform 0.2s ease;
+}
+
+button:active {
+    transform: scale(0.97);
+}
+
+.photo-card {
+    padding: 10px;
+    border: 1px solid var(--border);
+    box-shadow: 0 5px 20px rgba(80, 60, 70, 0.05);
+}
+
+.photo-card img {
+    border-radius: 8px;
+}
+
+nav {
+    gap: 8px;
+}
+
+nav button {
+    font-size: 13px;
+    padding: 11px 16px;
+}
+/* =========================
+   EDITORIAL AESTHETIC DESIGN
+========================= */
+
+/* Soft background */
+
+body {
+    background:
+        radial-gradient(
+            circle at 10% 10%,
+            var(--header),
+            transparent 45%
+        ),
+        radial-gradient(
+            circle at 90% 90%,
+            var(--secondary),
+            transparent 40%
+        ),
+        var(--background);
+
+    background-attachment: fixed;
+}
+/* Elegant header */
+
+header {
+    background: transparent;
+    padding: 55px 20px 30px;
+    border-radius: 0;
+}
+
+header h1 {
+    font-family: Georgia, serif;
+    font-size: clamp(34px, 7vw, 52px);
+    font-weight: 400;
+    letter-spacing: 2px;
+    margin-bottom: 12px;
+}
+
+header p {
+    font-size: 13px;
+    letter-spacing: 1px;
+    opacity: 0.75;
+}
+/* Minimal navigation */
+
+nav {
+    max-width: 900px;
+    margin: 10px auto 25px;
+    padding: 12px;
+    gap: 8px;
+}
+
+nav button {
+    background: rgba(255, 255, 255, 0.55);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 16px;
+    font-size: 13px;
+    font-weight: 500;
+    transition: all 0.25s ease;
+}
+
+nav button:hover {
+    background: var(--secondary);
+    transform: translateY(-2px);
+}
+/* Journal-style content cards */
+
+.page {
+    background: rgba(255, 255, 255, 0.82);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 35px;
+    box-shadow: 0 12px 40px rgba(70, 50, 60, 0.04);
+    backdrop-filter: blur(12px);
+}
+
+.page h2 {
+    font-family: Georgia, serif;
+    font-size: clamp(25px, 5vw, 34px);
+    font-weight: 400;
+    margin-top: 0;
+    letter-spacing: 0.5px;
+}
+
+.page > p {
+    font-size: 14px;
+    opacity: 0.75;
+    margin-bottom: 25px;
+}
+
+@media (max-width: 600px) {
+    .page {
+        padding: 22px;
+    }
+}
+
+/* Editorial Pinterest pins */
+
+.photo-grid {
+    column-gap: 18px;
+}
+
+.photo-card {
+    background: var(--card);
+    padding: 9px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    box-shadow: 0 5px 20px rgba(60, 40, 50, 0.05);
+    transition: transform 0.25s ease,
+                box-shadow 0.25s ease;
+}
+
+.photo-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 28px rgba(60, 40, 50, 0.09);
+}
+
+.photo-card img {
+    border-radius: 7px;
+    width: 100%;
+}
+
+.photo-card h4 {
+    font-family: Georgia, serif;
+    font-weight: 400;
+    font-size: 17px;
+    margin-top: 14px;
+}
+
+.photo-card p {
+    font-size: 12px;
+    line-height: 1.7;
+    opacity: 0.8;
+}
+
+.photo-card small {
+    font-size: 10px;
+    letter-spacing: 0.5px;
+    opacity: 0.7;
+}
+
+/* Elegant buttons */
+
+button {
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.3px;
+    transition: background-color 0.2s ease,
+                transform 0.2s ease;
+}
+
+button:hover {
+    transform: translateY(-1px);
+}
+
+button:active {
+    transform: scale(0.97);
+}
+
+.delete-button {
+    opacity: 0.75;
+}
+
+.delete-button:hover {
+    opacity: 1;
+}
+
+/* Matching journal cards */
+
+.note-card,
+.habit-card,
+.goal-card,
+.memory-board,
+.backup-card {
+    border-radius: 16px;
+    box-shadow: 0 5px 20px rgba(60, 40, 50, 0.035);
+}
+
+.note-card {
+    padding: 24px;
+}
+
+.note-card h3,
+.habit-info h3,
+.goal-info h3 {
+    font-family: Georgia, serif;
+    font-weight: 400;
+    letter-spacing: 0.3px;
+}
+
+.habit-progress,
+.goal-progress {
+    border-radius: 16px;
+}
+
+.progress-bar {
+    height: 9px;
+    border-radius: 20px;
+}
+
+#habitProgressFill,
+#goalProgressFill {
+    border-radius: 20px;
+}
+
+input,
+textarea,
+select {
+    font-family: inherit;
+}
+
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible,
+button:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 3px;
+}
+
+/* =========================
+   PINTEREST BOARD GALLERY
+========================= */
+
+.boards-gallery {
+    display: grid;
+    grid-template-columns: repeat(
+        auto-fit,
+        minmax(min(100%, 220px), 1fr)
+    );
+    gap: 22px;
+    margin-top: 30px;
+}
+
+/* Individual board covers */
+
+.board-cover {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 10px;
+    cursor: pointer;
+    text-align: left;
+    color: var(--text);
+    transition: transform 0.25s ease,
+                box-shadow 0.25s ease;
+}
+
+.board-cover:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 30px rgba(70, 50, 60, 0.09);
+}
+
+/* Photo collage */
+
+.board-collage {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 110px 110px;
+    gap: 4px;
+    overflow: hidden;
+    border-radius: 12px;
+    background: var(--board);
+}
+
+.board-collage img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.board-collage img:first-child {
+    grid-row: span 2;
+}
+
+/* Empty board cover */
+
+.board-placeholder {
+    grid-column: 1 / -1;
+    grid-row: 1 / -1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: Georgia, serif;
+    font-size: 45px;
+    color: var(--primary);
+    background: linear-gradient(
+        135deg,
+        var(--header),
+        var(--board)
+    );
+}
+
+/* Board information */
+
+.board-cover h3 {
+    font-family: Georgia, serif;
+    font-size: 20px;
+    font-weight: 400;
+    color: var(--primary);
+    margin: 15px 5px 3px;
+}
+
+.board-cover p {
+    font-size: 12px;
+    opacity: 0.7;
+    margin: 0 5px 10px;
+}
+
+/* Individual board page */
+
+#boardDetail {
+    margin-top: 25px;
+}
+
+.board-detail-header {
+    margin-bottom: 25px;
+}
+
+.board-detail-header h3 {
+    font-family: Georgia, serif;
+    font-size: 28px;
+    font-weight: 400;
+    color: var(--primary);
+}
+
+.board-detail-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin: 15px 0;
+}
+
+/* Mobile adjustments */
+
+@media (max-width: 600px) {
+    .boards-gallery {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+    }
+
+    .board-collage {
+        grid-template-rows: 80px 80px;
+    }
+
+    .board-cover h3 {
+        font-size: 16px;
+    }
+
+    .board-detail-header h3 {
+        font-size: 24px;
+    }
 }

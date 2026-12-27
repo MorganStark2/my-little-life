@@ -81,71 +81,132 @@ function deleteBoard(boardId) {
 }
 
 // Upload a photo to a board
-function uploadPhoto(boardId, input) {
+// Upload a photo with extra validation
+async function uploadPhoto(boardId, input) {
     const file = input.files[0];
 
     if (!file) return;
 
-    if (!file.type.startsWith("image/")) {
-        alert("Please choose an image file.");
+    const allowedTypes = [
+        "image/jpeg",
+        "image/png",
+        "image/gif",
+        "image/webp"
+    ];
+
+    // Check the reported file type
+    if (!allowedTypes.includes(file.type)) {
+        alert("Please choose a JPG, PNG, GIF, or WebP image.");
         input.value = "";
         return;
     }
 
-    if (file.size > 500000) {
-        alert("For now, please choose a photo smaller than 500 KB.");
+    // Check the file size
+    if (file.size === 0 || file.size > 500000) {
+        alert("Please choose a photo smaller than 500 KB.");
         input.value = "";
         return;
     }
 
-    // Ask for a title
-    const title = prompt(
-        "🎀 Give this memory a title:",
-        "A little moment ♡"
-    );
+    try {
+        // Read the beginning of the file
+        const buffer = await file.slice(0, 16).arrayBuffer();
+        const bytes = new Uint8Array(buffer);
 
-    if (title === null) {
-        input.value = "";
-        return;
-    }
+        const startsWith = (...signature) =>
+            signature.every((byte, index) => bytes[index] === byte);
 
-    // Ask for a description
-    const description = prompt(
-        "💌 Write a little description of this memory:",
-        ""
-    );
+        // Check common image file signatures
+        const isJPEG = startsWith(0xFF, 0xD8, 0xFF);
 
-    if (description === null) {
-        input.value = "";
-        return;
-    }
+        const isPNG = startsWith(
+            0x89, 0x50, 0x4E, 0x47,
+            0x0D, 0x0A, 0x1A, 0x0A
+        );
 
-    const reader = new FileReader();
+        const isGIF =
+            startsWith(0x47, 0x49, 0x46, 0x38, 0x37, 0x61) ||
+            startsWith(0x47, 0x49, 0x46, 0x38, 0x39, 0x61);
 
-    reader.onload = function(event) {
-        const board = boards.find(board => board.id === boardId);
+        const isWebP =
+            startsWith(0x52, 0x49, 0x46, 0x46) &&
+            bytes[8] === 0x57 &&
+            bytes[9] === 0x45 &&
+            bytes[10] === 0x42 &&
+            bytes[11] === 0x50;
 
-        if (!board) return;
+        const validType =
+            (file.type === "image/jpeg" && isJPEG) ||
+            (file.type === "image/png" && isPNG) ||
+            (file.type === "image/gif" && isGIF) ||
+            (file.type === "image/webp" && isWebP);
 
-        const photo = {
-            id: crypto.randomUUID(),
-            src: event.target.result,
-            title: title.trim() || "A little moment ♡",
-            description: description.trim(),
-            date: new Date().toLocaleDateString()
-        };
-
-        board.photos.push(photo);
-
-        if (!saveBoards()) {
-            board.photos.pop();
+        if (!validType) {
+            alert("This file doesn't match a supported image format.");
+            input.value = "";
             return;
         }
 
-        displayBoards();
-    };
+        // Ask for a title
+        const title = prompt(
+            "🎀 Give this memory a title:",
+            "A little moment ♡"
+        );
 
-    reader.readAsDataURL(file);
+        if (title === null) {
+            input.value = "";
+            return;
+        }
+
+        // Ask for a description
+        const description = prompt(
+            "💌 Describe this memory:",
+            ""
+        );
+
+        if (description === null) {
+            input.value = "";
+            return;
+        }
+
+        const reader = new FileReader();
+
+        reader.onload = function(event) {
+            const board = boards.find(board => board.id === boardId);
+
+            if (!board) return;
+
+            const photo = {
+                id: crypto.randomUUID(),
+                src: event.target.result,
+                title: title.trim().slice(0, 200) ||
+                    "A little moment ♡",
+                description: description.trim().slice(0, 5000),
+                date: new Date().toLocaleDateString()
+            };
+
+            board.photos.push(photo);
+
+            if (!saveBoards()) {
+                board.photos.pop();
+                return;
+            }
+
+            displayBoards();
+        };
+
+        reader.onerror = function() {
+            alert("Sorry, this photo couldn't be read.");
+        };
+
+        reader.readAsDataURL(file);
+
+    } catch (error) {
+        console.error("Photo upload failed:", error);
+        alert("Something went wrong while checking your photo.");
+    } finally {
+        input.value = "";
+    }
 }
 
 // Delete an individual photo
@@ -169,111 +230,211 @@ function deletePhoto(boardId, photoId) {
 }
 
 // Show all boards on the page
+// Keep track of which board is open
+let openBoardId = null;
+
+// Open an individual memory board
+function openBoard(boardId) {
+    openBoardId = boardId;
+    displayBoards();
+}
+
+// Return to the board gallery
+function closeBoard() {
+    openBoardId = null;
+    displayBoards();
+}
 function displayBoards() {
-    const container = document.getElementById("boardsContainer");
+    const gallery = document.getElementById("boardsContainer");
+    const detail = document.getElementById("boardDetail");
+    const controls = document.querySelector(".board-controls");
 
-    container.innerHTML = "";
+    gallery.replaceChildren();
+    detail.replaceChildren();
 
-    if (boards.length === 0) {
-        const message = document.createElement("p");
-        message.className = "empty-message";
-        message.textContent = "No boards yet! Create your first little collection ♡";
-        container.appendChild(message);
+    // Show the gallery when no board is open
+    if (openBoardId === null) {
+        gallery.classList.remove("hidden");
+        detail.classList.add("hidden");
+        controls.classList.remove("hidden");
+
+        if (boards.length === 0) {
+            const message = document.createElement("p");
+            message.className = "empty-message";
+            message.textContent =
+                "No boards yet! Create your first collection ♡";
+
+            gallery.appendChild(message);
+            return;
+        }
+
+        boards.forEach(function(board) {
+            const cover = document.createElement("button");
+            cover.type = "button";
+            cover.className = "board-cover";
+
+            const collage = document.createElement("div");
+            collage.className = "board-collage";
+
+            // Use up to three photos for the cover
+            const coverPhotos = board.photos.slice(0, 3);
+
+            if (coverPhotos.length === 0) {
+                const placeholder = document.createElement("div");
+                placeholder.className = "board-placeholder";
+                placeholder.textContent = "♡";
+                collage.appendChild(placeholder);
+            } else {
+                coverPhotos.forEach(function(photo) {
+                    const image = document.createElement("img");
+                    image.src = photo.src;
+                    image.alt = "";
+                    collage.appendChild(image);
+                });
+            }
+
+            const title = document.createElement("h3");
+            title.textContent = board.name;
+
+            const count = document.createElement("p");
+            const total = board.photos.length;
+
+            count.textContent =
+                total + (total === 1 ? " memory" : " memories");
+
+            cover.appendChild(collage);
+            cover.appendChild(title);
+            cover.appendChild(count);
+
+            cover.addEventListener("click", function() {
+                openBoard(board.id);
+            });
+
+            gallery.appendChild(cover);
+        });
+
         return;
     }
 
-    boards.forEach(function(board) {
-        const boardElement = document.createElement("div");
-        boardElement.className = "memory-board";
+    // Find the selected board
+    const board = boards.find(item => item.id === openBoardId);
 
-        const header = document.createElement("div");
-        header.className = "board-header";
+    if (!board) {
+        openBoardId = null;
+        displayBoards();
+        return;
+    }
 
-        const title = document.createElement("h3");
-        title.textContent = "🌷 " + board.name;
+    gallery.classList.add("hidden");
+    detail.classList.remove("hidden");
+    controls.classList.add("hidden");
 
-        const deleteButton = document.createElement("button");
-        deleteButton.className = "delete-button";
-        deleteButton.textContent = "Delete Board";
-        deleteButton.addEventListener("click", function() {
-            deleteBoard(board.id);
-        });
+    const header = document.createElement("div");
+    header.className = "board-detail-header";
 
-        header.appendChild(title);
-        header.appendChild(deleteButton);
+    const backButton = document.createElement("button");
+    backButton.textContent = "← All Boards";
 
-        const uploadLabel = document.createElement("label");
-        uploadLabel.textContent = "Add a memory 📸 ";
+    backButton.addEventListener("click", closeBoard);
 
-        const uploadInput = document.createElement("input");
-        uploadInput.type = "file";
-        uploadInput.accept = "image/*";
-        uploadInput.className = "photo-upload";
+    const title = document.createElement("h3");
+    title.textContent = board.name;
 
-        uploadInput.addEventListener("change", function() {
-            uploadPhoto(board.id, uploadInput);
-        });
+    const count = document.createElement("p");
+    count.textContent = board.photos.length + " memories ♡";
 
-        uploadLabel.appendChild(uploadInput);
+    header.appendChild(backButton);
+    header.appendChild(title);
+    header.appendChild(count);
 
-        const grid = document.createElement("div");
-        grid.className = "photo-grid";
+    const actions = document.createElement("div");
+    actions.className = "board-detail-actions";
 
-        board.photos.forEach(function(photo) {
-            const card = document.createElement("div");
-            card.className = "photo-card";
+    const uploadLabel = document.createElement("label");
+    uploadLabel.textContent = "Add a memory 📸 ";
 
-            const image = document.createElement("img");
-            image.src = photo.src;
-            image.alt = "Memory photo";
+    const uploadInput = document.createElement("input");
+    uploadInput.type = "file";
+    uploadInput.accept = ".jpg,.jpeg,.png,.gif,.webp";
+    uploadInput.className = "photo-upload";
 
-            const removeButton = document.createElement("button");
-            removeButton.className = "delete-button";
-            removeButton.textContent = "Remove ♡";
-
-            removeButton.addEventListener("click", function() {
-                deletePhoto(board.id, photo.id);
-            });
-
-// Create the photo title
-const photoTitle = document.createElement("h4");
-photoTitle.textContent = photo.title || "A little moment ♡";
-
-// Create the photo description
-const photoDescription = document.createElement("p");
-photoDescription.textContent = photo.description || "";
-
-// Create the date
-const photoDate = document.createElement("small");
-photoDate.textContent = photo.date || "";
-
-// Create an edit button
-const editButton = document.createElement("button");
-editButton.textContent = "✏️ Edit";
-
-// Make the edit button work
-editButton.addEventListener("click", function() {
-    editPhoto(board.id, photo.id);
-});
-
-// Add everything to the photo card
-card.appendChild(image);
-card.appendChild(photoTitle);
-card.appendChild(photoDescription);
-card.appendChild(photoDate);
-card.appendChild(document.createElement("br"));
-card.appendChild(editButton);
-card.appendChild(removeButton);
-
-grid.appendChild(card);
-        });
-
-        boardElement.appendChild(header);
-        boardElement.appendChild(uploadLabel);
-        boardElement.appendChild(grid);
-
-        container.appendChild(boardElement);
+    uploadInput.addEventListener("change", function() {
+        uploadPhoto(board.id, uploadInput);
     });
+
+    uploadLabel.appendChild(uploadInput);
+
+    const deleteButton = document.createElement("button");
+    deleteButton.className = "delete-button";
+    deleteButton.textContent = "Delete Board";
+
+    deleteButton.addEventListener("click", function() {
+        deleteBoard(board.id);
+        closeBoard();
+    });
+
+    actions.appendChild(uploadLabel);
+    actions.appendChild(deleteButton);
+
+    const grid = document.createElement("div");
+    grid.className = "photo-grid";
+
+    if (board.photos.length === 0) {
+        const message = document.createElement("p");
+        message.className = "empty-message";
+        message.textContent =
+            "This board is waiting for its first memory ♡";
+
+        grid.appendChild(message);
+    }
+
+    board.photos.forEach(function(photo) {
+        const card = document.createElement("div");
+        card.className = "photo-card";
+
+        const image = document.createElement("img");
+        image.src = photo.src;
+        image.alt = photo.title || "Memory photo";
+
+        const photoTitle = document.createElement("h4");
+        photoTitle.textContent =
+            photo.title || "A little moment ♡";
+
+        const description = document.createElement("p");
+        description.textContent = photo.description || "";
+
+        const date = document.createElement("small");
+        date.textContent = photo.date || "";
+
+        const editButton = document.createElement("button");
+        editButton.textContent = "✏️ Edit";
+
+        editButton.addEventListener("click", function() {
+            editPhoto(board.id, photo.id);
+        });
+
+        const removeButton = document.createElement("button");
+        removeButton.className = "delete-button";
+        removeButton.textContent = "Remove ♡";
+
+        removeButton.addEventListener("click", function() {
+            deletePhoto(board.id, photo.id);
+        });
+
+        card.appendChild(image);
+        card.appendChild(photoTitle);
+        card.appendChild(description);
+        card.appendChild(date);
+        card.appendChild(document.createElement("br"));
+        card.appendChild(editButton);
+        card.appendChild(removeButton);
+
+        grid.appendChild(card);
+    });
+
+    detail.appendChild(header);
+    detail.appendChild(actions);
+    detail.appendChild(grid);
 }
 
 // Display saved boards when the page loads
@@ -944,12 +1105,19 @@ function exportBackup() {
     alert("Your little memories have been backed up! 💗");
 }
 // Restore a previously downloaded backup
+// Restore a backup with additional safety checks
 function importBackup() {
     const input = document.getElementById("backupFile");
     const file = input.files[0];
 
     if (!file) {
-        alert("Choose a backup file first! 🌷");
+        alert("Please choose a backup file first! 🌷");
+        return;
+    }
+
+    // Limit the size of imported backups
+    if (file.size > 8 * 1024 * 1024) {
+        alert("This backup is too large for this version of the app.");
         return;
     }
 
@@ -959,8 +1127,9 @@ function importBackup() {
         try {
             const backup = JSON.parse(event.target.result);
 
-            // Check that this is our app's backup
+            // Check the basic backup structure
             if (
+                !backup ||
                 backup.app !== "My Little Life" ||
                 backup.version !== 1 ||
                 !Array.isArray(backup.boards) ||
@@ -968,22 +1137,102 @@ function importBackup() {
                 !Array.isArray(backup.habits) ||
                 !Array.isArray(backup.goals)
             ) {
-                alert("This doesn't look like a valid My Little Life backup.");
-                return;
+                throw new Error("Invalid backup structure");
             }
 
-            const confirmed = confirm(
-                "Restoring will replace your current boards, notes, habits, and goals. Continue?"
+            // Limit the number of saved items
+            if (
+                backup.boards.length > 100 ||
+                backup.notes.length > 1000 ||
+                backup.habits.length > 100 ||
+                backup.goals.length > 1000
+            ) {
+                throw new Error("Too many items in backup");
+            }
+
+            // Helper for checking text
+            function validText(value, maxLength) {
+                return (
+                    typeof value === "string" &&
+                    value.length <= maxLength
+                );
+            }
+
+            // Helper for checking dates
+            function validDate(value) {
+                return (
+                    typeof value === "string" &&
+                    /^\d{4}-\d{2}-\d{2}$/.test(value)
+                );
+            }
+
+            // Check memory boards and photos
+            const validBoards = backup.boards.every(board =>
+                board &&
+                validText(board.id, 100) &&
+                validText(board.name, 50) &&
+                Array.isArray(board.photos) &&
+                board.photos.length <= 100 &&
+                board.photos.every(photo =>
+                    photo &&
+                    validText(photo.id, 100) &&
+                    typeof photo.src === "string" &&
+                    photo.src.length <= 750000 &&
+                    /^data:image\/(png|jpeg|gif|webp);base64,[A-Za-z0-9+/]+={0,2}$/i
+                        .test(photo.src) &&
+                    validText(photo.title || "", 200) &&
+                    validText(photo.description || "", 5000) &&
+                    validText(photo.date || "", 100)
+                )
             );
 
-            if (!confirmed) return;
+            // Check notes
+            const validNotes = backup.notes.every(note =>
+                note &&
+                validText(note.id, 100) &&
+                validText(note.title, 80) &&
+                validText(note.content, 20000) &&
+                ["pink", "lavender", "green", "yellow", "blue"]
+                    .includes(note.color) &&
+                validText(note.date, 100)
+            );
 
-            // Save restored information
-            localStorage.setItem("myLifeBoards", JSON.stringify(backup.boards));
-            localStorage.setItem("myLifeNotes", JSON.stringify(backup.notes));
-            localStorage.setItem("myLifeHabits", JSON.stringify(backup.habits));
-            localStorage.setItem("myLifeGoals", JSON.stringify(backup.goals));
+            // Check habits
+            const validHabits = backup.habits.every(habit =>
+                habit &&
+                validText(habit.id, 100) &&
+                validText(habit.name, 60) &&
+                Array.isArray(habit.completedDates) &&
+                habit.completedDates.length <= 10000 &&
+                habit.completedDates.every(validDate)
+            );
 
+            // Check goals
+            const validGoals = backup.goals.every(goal =>
+                goal &&
+                validText(goal.id, 100) &&
+                validText(goal.name, 100) &&
+                [
+                    "personal", "school", "health",
+                    "travel", "creative", "bucket"
+                ].includes(goal.category) &&
+                (
+                    goal.targetDate === "" ||
+                    validDate(goal.targetDate)
+                ) &&
+                typeof goal.completed === "boolean"
+            );
+
+            if (
+                !validBoards ||
+                !validNotes ||
+                !validHabits ||
+                !validGoals
+            ) {
+                throw new Error("Backup contains invalid information");
+            }
+
+            // Check the selected theme
             const allowedThemes = [
                 "strawberry",
                 "lavender",
@@ -996,17 +1245,188 @@ function importBackup() {
                 ? backup.theme
                 : "strawberry";
 
-            localStorage.setItem("myLifeTheme", theme);
+            // Ask before replacing current data
+            const confirmed = confirm(
+                "This will replace your current saved information. Continue?"
+            );
 
-            alert("Your memories have been restored! The app will now reload. 💗");
+            if (!confirmed) return;
 
+            const keys = [
+                "myLifeBoards",
+                "myLifeNotes",
+                "myLifeHabits",
+                "myLifeGoals",
+                "myLifeTheme"
+            ];
+
+            // Remember current values in case saving fails
+            const previous = keys.map(key =>
+                localStorage.getItem(key)
+            );
+
+            const values = [
+                JSON.stringify(backup.boards),
+                JSON.stringify(backup.notes),
+                JSON.stringify(backup.habits),
+                JSON.stringify(backup.goals),
+                theme
+            ];
+
+            try {
+                keys.forEach((key, index) => {
+                    localStorage.setItem(key, values[index]);
+                });
+            } catch (saveError) {
+                // Attempt to restore the previous values
+                keys.forEach((key, index) => {
+                    try {
+                        if (previous[index] === null) {
+                            localStorage.removeItem(key);
+                        } else {
+                            localStorage.setItem(key, previous[index]);
+                        }
+                    } catch (rollbackError) {
+                        console.error(
+                            "Could not restore previous value:",
+                            key,
+                            rollbackError
+                        );
+                    }
+                });
+
+                throw new Error(
+                    "Storage failed. Your previous data was restored where possible."
+                );
+            }
+
+            alert("Backup restored successfully! 💗");
             location.reload();
 
         } catch (error) {
-            console.error("Restore failed:", error);
-            alert("Something went wrong while reading the backup.");
+            console.error("Import failed:", error);
+
+            alert(
+                "This backup could not be restored. " +
+                "Please check that it is a valid My Little Life backup."
+            );
         }
     };
 
+    reader.onerror = function() {
+        alert("The backup file could not be read.");
+    };
+
     reader.readAsText(file);
+}
+
+// =========================
+// PHOTO DATABASE
+// =========================
+
+// Open or create our photo database
+function openPhotoDatabase() {
+    return new Promise(function(resolve, reject) {
+
+        const request = indexedDB.open("MyLittleLifePhotos", 1);
+
+        // Runs when the database is first created
+        request.onupgradeneeded = function() {
+            const database = request.result;
+
+            if (!database.objectStoreNames.contains("photos")) {
+                database.createObjectStore("photos", {
+                    keyPath: "id"
+                });
+            }
+        };
+
+        request.onsuccess = function() {
+            resolve(request.result);
+        };
+
+        request.onerror = function() {
+            reject(request.error);
+        };
+
+        request.onblocked = function() {
+            reject(new Error("Database opening was blocked."));
+        };
+    });
+}
+
+// Test that our database can save and read information
+async function testPhotoDatabase() {
+    const status = document.getElementById("databaseStatus");
+
+    status.textContent = "Testing database... ♡";
+
+    let database;
+
+    try {
+        database = await openPhotoDatabase();
+
+        const testId = "temporary-database-test";
+
+        // Save a temporary test record
+        await new Promise(function(resolve, reject) {
+            const transaction = database.transaction(
+                "photos",
+                "readwrite"
+            );
+
+            transaction.objectStore("photos").put({
+                id: testId,
+                title: "My first database test ♡"
+            });
+
+            transaction.oncomplete = resolve;
+            transaction.onerror = () => reject(transaction.error);
+            transaction.onabort = () => reject(transaction.error);
+        });
+
+        // Read the record back
+        const savedRecord = await new Promise(function(resolve, reject) {
+            const transaction = database.transaction(
+                "photos",
+                "readonly"
+            );
+
+            const request = transaction.objectStore("photos").get(testId);
+
+            request.onsuccess = () => resolve(request.result);
+            request.onerror = () => reject(request.error);
+        });
+
+        if (!savedRecord || savedRecord.title !== "My first database test ♡") {
+            throw new Error("Database test record was not found.");
+        }
+
+        // Remove the temporary test record
+        await new Promise(function(resolve, reject) {
+            const transaction = database.transaction(
+                "photos",
+                "readwrite"
+            );
+
+            transaction.objectStore("photos").delete(testId);
+
+            transaction.oncomplete = resolve;
+            transaction.onerror = () => reject(transaction.error);
+            transaction.onabort = () => reject(transaction.error);
+        });
+
+        status.textContent = "✅ Database test successful! ♡";
+
+    } catch (error) {
+        console.error("Database test failed:", error);
+
+        status.textContent =
+            "❌ Database test failed. Check the browser console.";
+
+    } finally {
+        if (database) {
+            database.close();
+        }
+    }
 }
